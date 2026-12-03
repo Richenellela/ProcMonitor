@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pm:Snapshot
+    xmi:version="2.0"
+    xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:pm="http://enspd.cm/procmonitor"
+    xsi:schemaLocation="http://enspd.cm/procmonitor procmonitor.ecore"
+    capturedAt="2026-12-03T01:00">
+  <processes
+      pid="1234"
+      name="chrome"
+      owner="grace"
+      cpuPercent="15.5"
+      memoryMB="420.0"
+      threads="12"/>
+  <processes
+      pid="4321"
+      name="java"
+      owner="grace"
+      cpuPercent="12.0"
+      memoryMB="800.0"
+      threads="20"
+      parent="//@processes.0"/>
+  <usage cpuTotal="47.5"
+      ramUsedMB="6200.0"
+      ramTotalMB="16000.0"/>
+</pm:Snapshot>

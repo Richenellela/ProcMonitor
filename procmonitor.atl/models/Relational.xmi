@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<procrel:Schema xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:procrel="http://enspd.cm/procrel" xsi:schemaLocation="http://enspd.cm/procrel ../metamodels/Relational.ecore" name="procmonitor">
+  <tables name="snapshot">
+    <idColumn name="id" sqlType="INTEGER" nullable="false"/>
+    <columns name="capturedat" sqlType="VARCHAR(255)" nullable="false"/>
+  </tables>
+  <tables name="process">
+    <idColumn name="id" sqlType="INTEGER" nullable="false"/>
+    <columns name="pid" sqlType="INTEGER" nullable="false"/>
+    <columns name="name" sqlType="VARCHAR(255)" nullable="false"/>
+    <columns name="state" sqlType="VARCHAR(30)" nullable="true"/>
+    <columns name="owner" sqlType="VARCHAR(255)" nullable="true"/>
+    <columns name="cpupercent" sqlType="DOUBLE" nullable="true"/>
+    <columns name="memorymb" sqlType="DOUBLE" nullable="true"/>
+    <columns name="threads" sqlType="INTEGER" nullable="true"/>
+    <columns name="parent_id" sqlType="INTEGER" nullable="true" references="//@tables.1"/>
+    <columns name="snapshot_id" sqlType="INTEGER" nullable="true" references="//@tables.0"/>
+  </tables>
+  <tables name="resourceusage">
+    <idColumn name="id" sqlType="INTEGER" nullable="false"/>
+    <columns name="cputotal" sqlType="DOUBLE" nullable="true"/>
+    <columns name="ramusedmb" sqlType="DOUBLE" nullable="true"/>
+    <columns name="ramtotalmb" sqlType="DOUBLE" nullable="true"/>
+    <columns name="snapshot_id" sqlType="INTEGER" nullable="true" references="//@tables.0"/>
+  </tables>
+  <tables name="rule">
+    <idColumn name="id" sqlType="INTEGER" nullable="false"/>
+    <columns name="name" sqlType="VARCHAR(255)" nullable="false"/>
+    <columns name="target" sqlType="VARCHAR(255)" nullable="false"/>
+    <columns name="metric" sqlType="VARCHAR(30)" nullable="false"/>
+    <columns name="comparator" sqlType="VARCHAR(30)" nullable="false"/>
+    <columns name="threshold" sqlType="DOUBLE" nullable="false"/>
+    <columns name="durationsec" sqlType="INTEGER" nullable="true"/>
+    <columns name="action" sqlType="VARCHAR(30)" nullable="false"/>
+  </tables>
+  <tables name="alert">
+    <idColumn name="id" sqlType="INTEGER" nullable="false"/>
+    <columns name="rulename" sqlType="VARCHAR(255)" nullable="false"/>
+    <columns name="pid" sqlType="INTEGER" nullable="true"/>
+    <columns name="message" sqlType="VARCHAR(255)" nullable="true"/>
+    <columns name="raisedat" sqlType="VARCHAR(255)" nullable="true"/>
+  </tables>
+</procrel:Schema>

@@ -1,0 +1,28 @@
+grammar org.enspd.procmonitor.Rules with org.eclipse.xtext.common.Terminals
+
+import "platform:/resource/procmonitor.model/model/procmonitor.ecore" as pm
+import "http://www.eclipse.org/emf/2002/Ecore" as ecore
+
+Supervision returns pm::Supervision:
+    'supervision' name=ID '{'
+        (rules+=RuleDecl)*
+    '}';
+
+RuleDecl returns pm::Rule:
+    'regle' name=ID ':'
+    'surveiller' target=STRING
+    'si' metric=Metric comparator=Comparator threshold=DecimalValue
+    ('pendant' durationSec=INT 's')?
+    'alors' action=ActionType;
+
+DecimalValue returns ecore::EDouble:
+    INT ('.' INT)?;
+
+enum Metric returns pm::Metric:
+    CPU='cpu' | MEMORY='memoire' | THREADS='threads';
+
+enum Comparator returns pm::Comparator:
+    GT='>' | LT='<' | GE='>=' | LE='<=';
+
+enum ActionType returns pm::ActionType:
+    ALERT='alerter' | LOG='journaliser' | KILL='terminer';

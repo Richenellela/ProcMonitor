@@ -1,0 +1,19 @@
+import 'procmonitor.ecore'
+
+package procmonitor
+
+context Process
+inv pidPositif: self.pid >= 0
+inv cpuValide: self.cpuPercent >= 0 and self.cpuPercent <= 100
+inv memoirePositive: self.memoryMB >= 0
+inv pasSonPropreParent: self.parent <> self
+
+context Snapshot
+inv pidUniqueParSnapshot: self.processes->isUnique(p | p.pid)
+
+context Rule
+inv seuilCpuValide: self.metric = Metric::CPU implies (self.threshold >= 0 and self.threshold <= 100)
+inv dureePositive: self.durationSec >= 0
+inv pasDeKillSysteme: self.action = ActionType::KILL implies self.target <> 'System'
+
+endpackage

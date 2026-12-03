@@ -1,0 +1,50 @@
+[comment encoding = UTF-8 /]
+[module generateJava('http://www.eclipse.org/emf/2002/Ecore')]
+
+[query public javaType(f : EStructuralFeature) : String =
+    if f.eType.name = 'EString' then 'String'
+    else if f.eType.name = 'EInt' then 'int'
+    else if f.eType.name = 'EDouble' then 'double'
+    else if f.eType.name = 'EBoolean' then 'boolean'
+    else 'Object'
+    endif endif endif endif /]
+
+[query public fieldType(f : EStructuralFeature) : String =
+    if f.upperBound = 1 then javaType(f)
+    else 'java.util.List<' + javaType(f) + '>'
+    endif /]
+
+[template public generateJava(p : EPackage)]
+[comment @main /]
+[file ('gen/' + p.name.toUpperFirst() + 'Base.java', false, 'UTF-8')]
+package [p.name/];
+
+// ===== FICHIER GENERE PAR ACCELEO - NE PAS MODIFIER =====
+public class [p.name.toUpperFirst()/]Base {
+[for (c : EClass | p.eClassifiers->filter(EClass))]
+    // --- Attributs de la classe [c.name/] ---
+[for (f : EStructuralFeature | c.eStructuralFeatures)]
+    private [fieldType(f)/] [c.name.toLower()/]_[f.name/];
+[/for]
+[/for]
+
+[for (c : EClass | p.eClassifiers->filter(EClass))]
+    // --- Getters/Setters pour [c.name/] ---
+[for (f : EStructuralFeature | c.eStructuralFeatures)]
+    public [fieldType(f)/] get[c.name.toUpperFirst()/]_[f.name.toUpperFirst()/]() {
+        return [c.name.toLower()/]_[f.name/];
+    }
+    public void set[c.name.toUpperFirst()/]_[f.name.toUpperFirst()/]([fieldType(f)/] v) {
+        this.[c.name.toLower()/]_[f.name/] = v;
+    }
+[/for]
+[/for]
+
+    // ===== DEBUT ZONE PROTEGEE =====
+    public String summary() {
+        return "Instance of [p.name.toUpperFirst()/]Base";
+    }
+    // ===== FIN ZONE PROTEGEE =====
+}
+[/file]
+[/template]

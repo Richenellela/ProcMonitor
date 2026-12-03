@@ -1,0 +1,64 @@
+-- @nsURI Ecore=http://www.eclipse.org/emf/2002/Ecore
+-- @nsURI ProcRel=http://enspd.cm/procrel
+module Ecore2Relational;
+create OUT : ProcRel from IN : Ecore;
+
+helper context Ecore!EClass def : isPersisted : Boolean =
+    self.name <> 'Supervision';
+
+helper context Ecore!EDataType def : sqlType : String =
+    if self.name = 'EString' then 'VARCHAR(255)'
+    else if self.name = 'EInt' then 'INTEGER'
+    else if self.name = 'EDouble' then 'DOUBLE'
+    else if self.name = 'EBoolean' then 'BOOLEAN'
+    else 'VARCHAR(30)'
+    endif endif endif endif;
+
+rule Package2Schema {
+    from p : Ecore!EPackage
+    to   s : ProcRel!Schema (
+            name <- p.name,
+            tables <- p.eClassifiers
+                ->select(c | c.oclIsTypeOf(Ecore!EClass))
+                ->select(c | c.isPersisted)
+         )
+}
+
+rule Class2Table {
+    from c : Ecore!EClass (c.isPersisted)
+    to   t : ProcRel!Table (
+            name <- c.name.toLower(),
+            idColumn <- pk,
+            columns <- c.eStructuralFeatures
+                         ->select(f | f.oclIsTypeOf(Ecore!EAttribute))
+                       ->union(
+                         c.eStructuralFeatures
+                         ->select(f | f.oclIsTypeOf(Ecore!EReference))
+                         ->select(r | not r.containment)
+                         ->select(r | r.upperBound = 1))
+         ),
+         pk : ProcRel!Column (
+            name <- 'id',
+            sqlType <- 'INTEGER',
+            nullable <- false
+         )
+}
+
+rule Attribute2Column {
+    from a : Ecore!EAttribute (a.eContainingClass.isPersisted)
+    to   col : ProcRel!Column (
+            name <- a.name.toLower(),
+            sqlType <- a.eType.sqlType,
+            nullable <- (a.lowerBound = 0)
+         )
+}
+
+rule Reference2Column {
+    from r : Ecore!EReference (r.eContainingClass.isPersisted and not r.containment and r.upperBound = 1)
+    to   col : ProcRel!Column (
+            name <- r.name.toLower() + '_id',
+            sqlType <- 'INTEGER',
+            nullable <- true,
+            references <- r.eType
+         )
+}
